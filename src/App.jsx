@@ -103,10 +103,10 @@ function ProductScene({ progress, mode = "scroll" }) {
   useFrame((state, delta) => {
     if (!scene.current) return;
     if (mode === "hero") {
-      // Continuous, gentle 360-degree rotation around all three axes.
+      // Continuous, gentle rotation in the X/Y axes only; keep Z fixed.
       scene.current.rotation.x += delta * 0.16;
       scene.current.rotation.y += delta * 0.28;
-      scene.current.rotation.z += delta * 0.11;
+      scene.current.rotation.z = 0;
     } else {
       // The second model completes one smooth revolution over the story section.
       const targetRotation = (progress?.get?.() ?? 0) * Math.PI * 2;
