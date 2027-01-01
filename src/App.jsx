@@ -133,7 +133,7 @@ function ProductScene({ progress, mode = "scroll" }) {
       <ambientLight intensity={0.52} />
       <spotLight position={[-4, 5, 4]} intensity={75} angle={0.55} penumbra={1} color="#fff1d4" />
       <spotLight position={[4, 2, -3]} intensity={95} angle={0.65} penumbra={1} color={GOLD} />
-      <pointLight position={[0, -2, 3]} intensity={5} color=GOLD />
+      <pointLight position={[0, -2, 3]} intensity={5} color={GOLD} />
       <group ref={scene}>
         {mode === "hero" ? (
           <>
