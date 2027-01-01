@@ -47,28 +47,28 @@ function Headphones({ cursorTilt = true }) {
       {/* A continuous arch-shaped band, open at the bottom so it joins both earcups. */}
       <mesh position={[0, 0.65, 0]} material={shell}>
         <tubeGeometry args={[new THREE.CatmullRomCurve3([
-          new THREE.Vector3(-1.12, -0.1, 0),
-          new THREE.Vector3(-1.12, 0.45, 0),
-          new THREE.Vector3(-0.94, 1.05, 0),
-          new THREE.Vector3(-0.55, 1.48, 0),
-          new THREE.Vector3(0, 1.63, 0),
-          new THREE.Vector3(0.55, 1.48, 0),
-          new THREE.Vector3(0.94, 1.05, 0),
-          new THREE.Vector3(1.12, 0.45, 0),
-          new THREE.Vector3(1.12, -0.1, 0),
+          new THREE.Vector3(-1.12, -0.62, 0),
+          new THREE.Vector3(-1.12, -0.05, 0),
+          new THREE.Vector3(-0.94, 0.48, 0),
+          new THREE.Vector3(-0.55, 0.78, 0),
+          new THREE.Vector3(0, 0.86, 0),
+          new THREE.Vector3(0.55, 0.78, 0),
+          new THREE.Vector3(0.94, 0.48, 0),
+          new THREE.Vector3(1.12, -0.05, 0),
+          new THREE.Vector3(1.12, -0.62, 0),
         ]), 0.105, 64, 12, false]} />
       </mesh>
       <mesh position={[0, 0.65, -0.055]} material={cushion}>
         <tubeGeometry args={[new THREE.CatmullRomCurve3([
-          new THREE.Vector3(-1.04, -0.04, 0),
-          new THREE.Vector3(-1.04, 0.45, 0),
-          new THREE.Vector3(-0.86, 0.98, 0),
-          new THREE.Vector3(-0.5, 1.37, 0),
-          new THREE.Vector3(0, 1.5, 0),
-          new THREE.Vector3(0.5, 1.37, 0),
-          new THREE.Vector3(0.86, 0.98, 0),
-          new THREE.Vector3(1.04, 0.45, 0),
-          new THREE.Vector3(1.04, -0.04, 0),
+          new THREE.Vector3(-1.04, -0.56, 0),
+          new THREE.Vector3(-1.04, -0.06, 0),
+          new THREE.Vector3(-0.86, 0.38, 0),
+          new THREE.Vector3(-0.5, 0.67, 0),
+          new THREE.Vector3(0, 0.74, 0),
+          new THREE.Vector3(0.5, 0.67, 0),
+          new THREE.Vector3(0.86, 0.38, 0),
+          new THREE.Vector3(1.04, -0.06, 0),
+          new THREE.Vector3(1.04, -0.56, 0),
         ]), 0.065, 56, 10, false]} />
       </mesh>
       {[-1, 1].map((side) => (
