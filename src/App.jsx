@@ -39,7 +39,7 @@ function Headphones({ cursorTilt = true }) {
     color: "#080808", roughness: 0.83, metalness: 0.04
   }), []);
   const gold = useMemo(() => new THREE.MeshStandardMaterial({
-    color: "#b99a5d", roughness: 0.29, metalness: 0.78
+    color: GOLD, roughness: 0.29, metalness: 0.78
   }), []);
 
   return (
@@ -110,14 +110,16 @@ function ProductScene({ progress, mode = "scroll" }) {
       scene.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.22) * 0.12;
       scene.current.rotation.y += delta * 0.18;
       scene.current.rotation.z = 0;
+      const scrollReveal = THREE.MathUtils.clamp(progress?.get?.() ?? 0, 0, 1);
       heroModels.current.forEach((model, index) => {
         if (!model) return;
-        const elapsed = state.clock.elapsedTime - startTime.current - index * 0.42;
-        const reveal = THREE.MathUtils.clamp(elapsed / 0.8, 0, 1);
+        // Reveal each product in sequence as the visitor scrolls through the pinned hero.
+        const start = index * 0.24;
+        const reveal = THREE.MathUtils.clamp((scrollReveal - start) / 0.22, 0, 1);
         const eased = 1 - Math.pow(1 - reveal, 3);
-        const base = index === 0 ? 1 : 0.56;
+        const base = index === 0 ? 0.78 : 0.53;
         model.scale.setScalar(base * eased);
-        model.position.y = (index === 0 ? 0 : -0.12) + (1 - eased) * -0.35;
+        model.position.y = (index === 0 ? 0.05 : (1 - index) * 0.72) + (1 - eased) * 0.34;
       });
     } else {
       const targetRotation = (progress?.get?.() ?? 0) * Math.PI * 2;
@@ -131,21 +133,21 @@ function ProductScene({ progress, mode = "scroll" }) {
       <ambientLight intensity={0.52} />
       <spotLight position={[-4, 5, 4]} intensity={75} angle={0.55} penumbra={1} color="#fff1d4" />
       <spotLight position={[4, 2, -3]} intensity={95} angle={0.65} penumbra={1} color={GOLD} />
-      <pointLight position={[0, -2, 3]} intensity={5} color="#d0b27a" />
+      <pointLight position={[0, -2, 3]} intensity={5} color=GOLD />
       <group ref={scene}>
         {mode === "hero" ? (
           <>
-            <group ref={(node) => { heroModels.current[0] = node; }} position={[0, 0, 0]}>
+            <group ref={(node) => { heroModels.current[0] = node; }} position={[1.18, 0.15, 0.35]}>
               <Float speed={1.05} rotationIntensity={0.025} floatIntensity={0.16}>
                 <Headphones cursorTilt />
               </Float>
             </group>
-            <group ref={(node) => { heroModels.current[1] = node; }} position={[-2.25, -0.18, -0.8]}>
+            <group ref={(node) => { heroModels.current[1] = node; }} position={[1.48, -0.1, -0.55]}>
               <Float speed={0.8} rotationIntensity={0.02} floatIntensity={0.12}>
                 <Headphones cursorTilt={false} />
               </Float>
             </group>
-            <group ref={(node) => { heroModels.current[2] = node; }} position={[2.25, -0.18, -0.8]}>
+            <group ref={(node) => { heroModels.current[2] = node; }} position={[0.82, -0.28, -1.25]}>
               <Float speed={1.15} rotationIntensity={0.02} floatIntensity={0.14}>
                 <Headphones cursorTilt={false} />
               </Float>
@@ -216,9 +218,11 @@ function FeatureCard({ feature }) {
 
 export default function App() {
   const storyRef = useRef(null);
+  const heroRef = useRef(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [checkoutMessage, setCheckoutMessage] = useState(false);
   const { scrollYProgress: pageProgress } = useScroll();
+  const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ["start start", "end end"] });
   const { scrollYProgress } = useScroll({ target: storyRef, offset: ["start start", "end end"] });
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 55, damping: 22, mass: 0.45 });
   const themeBlend = useTransform(pageProgress, [0, 0.25, 0.62, 0.88, 1], [0, 0, 0.72, 1, 1]);
@@ -242,18 +246,22 @@ export default function App() {
       <motion.div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0" style={{ backgroundColor: "#f1eee7", opacity: themeBlend }} />
       <div className="relative z-[1]">
       <Header />
-      <section className="relative flex h-[100svh] min-h-[700px] max-h-[1100px] flex-col items-center justify-center overflow-hidden">
+      <section ref={heroRef} className="relative h-[220vh]">
+        <div className="sticky top-0 flex h-[100svh] min-h-[680px] max-h-[1100px] items-center overflow-hidden">
         <div className="grain" />
         <div className="pointer-events-none absolute left-1/2 top-[46%] h-[430px] w-[430px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-30 blur-[100px] sm:h-[570px] sm:w-[570px] md:h-[700px] md:w-[700px]" style={{ background: "radial-gradient(circle, #71562a 0%, #21180c 35%, transparent 70%)" }} />
-        <div className="relative z-[3] mt-20 text-center">
+        <div className="relative z-[3] mt-8 grid w-full max-w-[1440px] grid-cols-12 items-center px-6 md:px-12">
+          <div className="col-span-12 text-center md:col-span-6 md:text-left">
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} className="mb-7 text-[9px] uppercase tracking-[0.24em] text-[#c6a66a] md:text-[11px]">A new standard in personal audio</motion.p>
           <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.15 }} className="display text-6xl font-medium leading-[0.92] tracking-[-0.07em] sm:text-8xl md:text-[116px]">
             Silence is<br /><span className="text-white/40">a luxury.</span>
           </motion.h1>
+          </div>
+          <div className="col-span-12 hidden md:block md:col-span-6" />
         </div>
-        <div className="absolute inset-0 z-[2]">
-          <Canvas dpr={[1, 1.35]} camera={{ position: [0, 0, 5.6], fov: 38 }} gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.12; }}>
-            <Suspense fallback={null}><ProductScene mode="hero" progress={reducedMotion ? { get: () => 0 } : smoothProgress} /></Suspense>
+        <div className="absolute inset-y-0 right-0 z-[2] w-full md:w-7/12">
+          <Canvas dpr={[1, 1.25]} camera={{ position: [0, 0, 6.2], fov: 38 }} gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.12; }}>
+            <Suspense fallback={null}><ProductScene mode="hero" progress={reducedMotion ? { get: () => 1 } : heroProgress} /></Suspense>
           </Canvas>
         </div>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[4] h-56 bg-gradient-to-t from-[#0a0a0a] to-transparent" />
@@ -261,6 +269,7 @@ export default function App() {
           <p className="max-w-xs text-xs leading-6 text-white/50">An uncompromising listening experience.<br />Crafted for the moments that matter.</p>
           <a href="#experience" className="flex items-center gap-3 text-[9px] uppercase tracking-[0.2em] text-[#c6a66a]">Enter the experience <ArrowDown size={14} /></a>
         </motion.div>
+        </div>
       </section>
 
       <section id="experience" ref={storyRef} className="relative">
