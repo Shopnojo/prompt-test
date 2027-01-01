@@ -9,23 +9,24 @@ import {
 
 const GOLD = "#c6a66a";
 
-function Headphones() {
+function Headphones({ cursorTilt = true }) {
   const root = useRef();
   const pointer = useRef(new THREE.Vector2(0, 0));
   const target = useRef(new THREE.Vector2(0, 0));
   const { viewport } = useThree();
 
   useEffect(() => {
+    if (!cursorTilt) return undefined;
     const onMove = (event) => {
       target.current.x = (event.clientX / window.innerWidth - 0.5) * 0.62;
       target.current.y = (event.clientY / window.innerHeight - 0.5) * 0.32;
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
-  }, []);
+  }, [cursorTilt]);
 
   useFrame((_, delta) => {
-    if (!root.current) return;
+    if (!root.current || !cursorTilt) return;
     pointer.current.lerp(target.current, 1 - Math.exp(-delta * 3));
     root.current.rotation.y = THREE.MathUtils.damp(root.current.rotation.y, pointer.current.x, 3, delta);
     root.current.rotation.x = THREE.MathUtils.damp(root.current.rotation.x, -pointer.current.y, 3, delta);
@@ -43,11 +44,32 @@ function Headphones() {
 
   return (
     <group ref={root} scale={Math.min(1, viewport.width / 7.5)}>
-      <mesh position={[0, 0.65, 0]} rotation={[0, 0, Math.PI]} material={shell}>
-        <torusGeometry args={[1.17, 0.115, 16, 72, Math.PI]} />
+      {/* A continuous arch-shaped band, open at the bottom so it joins both earcups. */}
+      <mesh position={[0, 0.65, 0]} material={shell}>
+        <tubeGeometry args={[new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-1.12, -0.1, 0),
+          new THREE.Vector3(-1.12, 0.45, 0),
+          new THREE.Vector3(-0.94, 1.05, 0),
+          new THREE.Vector3(-0.55, 1.48, 0),
+          new THREE.Vector3(0, 1.63, 0),
+          new THREE.Vector3(0.55, 1.48, 0),
+          new THREE.Vector3(0.94, 1.05, 0),
+          new THREE.Vector3(1.12, 0.45, 0),
+          new THREE.Vector3(1.12, -0.1, 0),
+        ]), 0.105, 64, 12, false]} />
       </mesh>
-      <mesh position={[0, 0.65, -0.015]} rotation={[0, 0, Math.PI]} material={cushion}>
-        <torusGeometry args={[1.035, 0.075, 10, 64, Math.PI]} />
+      <mesh position={[0, 0.65, -0.055]} material={cushion}>
+        <tubeGeometry args={[new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-1.04, -0.04, 0),
+          new THREE.Vector3(-1.04, 0.45, 0),
+          new THREE.Vector3(-0.86, 0.98, 0),
+          new THREE.Vector3(-0.5, 1.37, 0),
+          new THREE.Vector3(0, 1.5, 0),
+          new THREE.Vector3(0.5, 1.37, 0),
+          new THREE.Vector3(0.86, 0.98, 0),
+          new THREE.Vector3(1.04, 0.45, 0),
+          new THREE.Vector3(1.04, -0.04, 0),
+        ]), 0.065, 56, 10, false]} />
       </mesh>
       {[-1, 1].map((side) => (
         <group key={side} position={[side * 1.12, -0.22, 0]}>
@@ -75,14 +97,21 @@ function Headphones() {
   );
 }
 
-function ProductScene({ progress, interactive = true }) {
+function ProductScene({ progress, mode = "scroll" }) {
   const scene = useRef();
-  const { viewport } = useThree();
 
   useFrame((state, delta) => {
     if (!scene.current) return;
-    const targetRotation = (progress?.get?.() ?? 0) * Math.PI * 2;
-    scene.current.rotation.y = THREE.MathUtils.damp(scene.current.rotation.y, targetRotation, 4, delta);
+    if (mode === "hero") {
+      // Continuous, gentle 360-degree rotation around all three axes.
+      scene.current.rotation.x += delta * 0.16;
+      scene.current.rotation.y += delta * 0.28;
+      scene.current.rotation.z += delta * 0.11;
+    } else {
+      // The second model completes one smooth revolution over the story section.
+      const targetRotation = (progress?.get?.() ?? 0) * Math.PI * 2;
+      scene.current.rotation.y = THREE.MathUtils.damp(scene.current.rotation.y, targetRotation, 4, delta);
+    }
   });
 
   return (
@@ -93,8 +122,8 @@ function ProductScene({ progress, interactive = true }) {
       <spotLight position={[4, 2, -3]} intensity={95} angle={0.65} penumbra={1} color={GOLD} />
       <pointLight position={[0, -2, 3]} intensity={5} color="#d0b27a" />
       <group ref={scene}>
-        <Float speed={1.05} rotationIntensity={0.055} floatIntensity={0.18}>
-          <Headphones />
+        <Float speed={1.05} rotationIntensity={mode === "hero" ? 0.025 : 0.015} floatIntensity={0.16}>
+          <Headphones cursorTilt={mode === "hero"} />
         </Float>
       </group>
       <ContactShadows position={[0, -2, 0]} opacity={0.22} scale={4.5} blur={2.5} far={4} />
@@ -183,7 +212,7 @@ export default function App() {
         </div>
         <div className="absolute inset-0 z-[2]">
           <Canvas dpr={[1, 1.35]} camera={{ position: [0, 0, 5.6], fov: 38 }} gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.12; }}>
-            <Suspense fallback={null}><ProductScene progress={reducedMotion ? { get: () => 0 } : smoothProgress} /></Suspense>
+            <Suspense fallback={null}><ProductScene mode="hero" progress={reducedMotion ? { get: () => 0 } : smoothProgress} /></Suspense>
           </Canvas>
         </div>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[4] h-56 bg-gradient-to-t from-[#0a0a0a] to-transparent" />
