@@ -56,7 +56,7 @@ function Headphones({ cursorTilt = true }) {
           new THREE.Vector3(0.94, 0.48, 0),
           new THREE.Vector3(1.12, -0.05, 0),
           new THREE.Vector3(1.12, -0.62, 0),
-        ]), 0.105, 64, 12, false]} />
+        ]), 64, 0.105, 12, false]} />
       </mesh>
       <mesh position={[0, 0.65, -0.055]} material={cushion}>
         <tubeGeometry args={[new THREE.CatmullRomCurve3([
@@ -69,7 +69,7 @@ function Headphones({ cursorTilt = true }) {
           new THREE.Vector3(0.86, 0.38, 0),
           new THREE.Vector3(1.04, -0.06, 0),
           new THREE.Vector3(1.04, -0.56, 0),
-        ]), 0.065, 56, 10, false]} />
+        ]), 56, 0.065, 10, false]} />
       </mesh>
       {[-1, 1].map((side) => (
         <group key={side} position={[side * 1.12, -0.22, 0]}>
