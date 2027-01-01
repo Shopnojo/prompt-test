@@ -229,6 +229,8 @@ export default function App() {
   const pageBackground = useTransform(themeBlend, [0, 1], ["#0a0a0a", "#f1eee7"]);
   const pageForeground = useTransform(themeBlend, [0, 1], ["#f4f0e8", "#171613"]);
   const themeBar = useSpring(pageProgress, { stiffness: 80, damping: 24 });
+  const progressTrackColor = useTransform(themeBlend, [0, 1], ["rgba(198,166,106,.55)", "rgba(35,32,26,.35)"]);
+  const progressFillColor = useTransform(themeBlend, [0, 1], ["#c6a66a", "#24221e"]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -240,8 +242,8 @@ export default function App() {
 
   return (
     <motion.main style={{ backgroundColor: pageBackground, color: pageForeground }} className="relative overflow-clip">
-      <motion.div aria-hidden="true" className="pointer-events-none fixed left-1/2 top-1/2 z-[60] hidden h-px w-28 -translate-x-1/2 -translate-y-1/2 md:block" style={{ backgroundColor: useTransform(themeBlend, [0, 1], ["rgba(198,166,106,.55)", "rgba(35,32,26,.35)"]) }}>
-        <motion.div className="absolute left-0 top-0 h-[2px] w-full origin-left" style={{ scaleX: themeBar, backgroundColor: useTransform(themeBlend, [0, 1], ["#c6a66a", "#24221e"]) }} />
+      <motion.div aria-hidden="true" className="pointer-events-none fixed left-1/2 top-1/2 z-[60] hidden h-px w-28 -translate-x-1/2 -translate-y-1/2 md:block" style={{ backgroundColor: progressTrackColor }}>
+        <motion.div className="absolute left-0 top-0 h-[2px] w-full origin-left" style={{ scaleX: themeBar, backgroundColor: progressFillColor }} />
       </motion.div>
       <motion.div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0" style={{ backgroundColor: "#f1eee7", opacity: themeBlend }} />
       <div className="relative z-[1]">
