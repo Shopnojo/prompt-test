@@ -114,8 +114,8 @@ function ProductScene({ progress, mode = "scroll" }) {
       heroModels.current.forEach((model, index) => {
         if (!model) return;
         // Reveal each product in sequence as the visitor scrolls through the pinned hero.
-        const start = index * 0.24;
-        const reveal = THREE.MathUtils.clamp((scrollReveal - start) / 0.22, 0, 1);
+        const start = index === 0 ? 0 : 0.18 + (index - 1) * 0.24;
+        const reveal = index === 0 ? 1 : THREE.MathUtils.clamp((scrollReveal - start) / 0.22, 0, 1);
         const eased = 1 - Math.pow(1 - reveal, 3);
         const base = index === 0 ? 0.78 : 0.53;
         model.scale.setScalar(base * eased);
@@ -249,7 +249,7 @@ export default function App() {
       <section ref={heroRef} className="relative h-[220vh]">
         <div className="sticky top-0 flex h-[100svh] min-h-[680px] max-h-[1100px] items-center overflow-hidden">
         <div className="grain" />
-        <div className="pointer-events-none absolute left-1/2 top-[46%] h-[430px] w-[430px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-30 blur-[100px] sm:h-[570px] sm:w-[570px] md:h-[700px] md:w-[700px]" style={{ background: "radial-gradient(circle, #71562a 0%, #21180c 35%, transparent 70%)" }} />
+        <div className="pointer-events-none absolute left-1/2 top-[46%] h-[430px] w-[430px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-30 blur-[100px] sm:h-[570px] sm:w-[570px] md:h-[700px] md:w-[700px]" style={{ background: "radial-gradient(circle, #c6a66a 0%, rgba(198,166,106,.22) 35%, transparent 70%)" }} />
         <div className="relative z-[3] mt-8 grid w-full max-w-[1440px] grid-cols-12 items-center px-6 md:px-12">
           <div className="col-span-12 text-center md:col-span-6 md:text-left">
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} className="mb-7 text-[9px] uppercase tracking-[0.24em] text-[#c6a66a] md:text-[11px]">A new standard in personal audio</motion.p>
