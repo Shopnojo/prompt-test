@@ -99,16 +99,27 @@ function Headphones({ cursorTilt = true }) {
 
 function ProductScene({ progress, mode = "scroll" }) {
   const scene = useRef();
+  const heroModels = useRef([]);
+  const startTime = useRef(null);
 
   useFrame((state, delta) => {
     if (!scene.current) return;
     if (mode === "hero") {
-      // Continuous, gentle rotation in the X/Y axes only; keep Z fixed.
-      scene.current.rotation.x += delta * 0.16;
-      scene.current.rotation.y += delta * 0.28;
+      if (startTime.current === null) startTime.current = state.clock.elapsedTime;
+      // The hero cluster turns on X/Y only. Side products reveal in a stagger.
+      scene.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.22) * 0.12;
+      scene.current.rotation.y += delta * 0.18;
       scene.current.rotation.z = 0;
+      heroModels.current.forEach((model, index) => {
+        if (!model) return;
+        const elapsed = state.clock.elapsedTime - startTime.current - index * 0.42;
+        const reveal = THREE.MathUtils.clamp(elapsed / 0.8, 0, 1);
+        const eased = 1 - Math.pow(1 - reveal, 3);
+        const base = index === 0 ? 1 : 0.56;
+        model.scale.setScalar(base * eased);
+        model.position.y = (index === 0 ? 0 : -0.12) + (1 - eased) * -0.35;
+      });
     } else {
-      // The second model completes one smooth revolution over the story section.
       const targetRotation = (progress?.get?.() ?? 0) * Math.PI * 2;
       scene.current.rotation.y = THREE.MathUtils.damp(scene.current.rotation.y, targetRotation, 4, delta);
     }
@@ -122,9 +133,29 @@ function ProductScene({ progress, mode = "scroll" }) {
       <spotLight position={[4, 2, -3]} intensity={95} angle={0.65} penumbra={1} color={GOLD} />
       <pointLight position={[0, -2, 3]} intensity={5} color="#d0b27a" />
       <group ref={scene}>
-        <Float speed={1.05} rotationIntensity={mode === "hero" ? 0.025 : 0.015} floatIntensity={0.16}>
-          <Headphones cursorTilt={mode === "hero"} />
-        </Float>
+        {mode === "hero" ? (
+          <>
+            <group ref={(node) => { heroModels.current[0] = node; }} position={[0, 0, 0]}>
+              <Float speed={1.05} rotationIntensity={0.025} floatIntensity={0.16}>
+                <Headphones cursorTilt />
+              </Float>
+            </group>
+            <group ref={(node) => { heroModels.current[1] = node; }} position={[-2.25, -0.18, -0.8]}>
+              <Float speed={0.8} rotationIntensity={0.02} floatIntensity={0.12}>
+                <Headphones cursorTilt={false} />
+              </Float>
+            </group>
+            <group ref={(node) => { heroModels.current[2] = node; }} position={[2.25, -0.18, -0.8]}>
+              <Float speed={1.15} rotationIntensity={0.02} floatIntensity={0.14}>
+                <Headphones cursorTilt={false} />
+              </Float>
+            </group>
+          </>
+        ) : (
+          <Float speed={1.05} rotationIntensity={0.015} floatIntensity={0.16}>
+            <Headphones cursorTilt={false} />
+          </Float>
+        )}
       </group>
       <ContactShadows position={[0, -2, 0]} opacity={0.22} scale={4.5} blur={2.5} far={4} />
       <Environment preset="city" />
@@ -187,8 +218,13 @@ export default function App() {
   const storyRef = useRef(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [checkoutMessage, setCheckoutMessage] = useState(false);
+  const { scrollYProgress: pageProgress } = useScroll();
   const { scrollYProgress } = useScroll({ target: storyRef, offset: ["start start", "end end"] });
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 55, damping: 22, mass: 0.45 });
+  const themeBlend = useTransform(pageProgress, [0, 0.25, 0.62, 0.88, 1], [0, 0, 0.72, 1, 1]);
+  const pageBackground = useTransform(themeBlend, [0, 1], ["#0a0a0a", "#f1eee7"]);
+  const pageForeground = useTransform(themeBlend, [0, 1], ["#f4f0e8", "#171613"]);
+  const themeBar = useSpring(pageProgress, { stiffness: 80, damping: 24 });
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -199,7 +235,12 @@ export default function App() {
   }, []);
 
   return (
-    <main className="overflow-clip bg-[#0a0a0a] text-[#f4f0e8]">
+    <motion.main style={{ backgroundColor: pageBackground, color: pageForeground }} className="relative overflow-clip">
+      <motion.div aria-hidden="true" className="pointer-events-none fixed left-1/2 top-1/2 z-[60] hidden h-px w-28 -translate-x-1/2 -translate-y-1/2 md:block" style={{ backgroundColor: useTransform(themeBlend, [0, 1], ["rgba(198,166,106,.55)", "rgba(35,32,26,.35)"]) }}>
+        <motion.div className="absolute left-0 top-0 h-[2px] w-full origin-left" style={{ scaleX: themeBar, backgroundColor: useTransform(themeBlend, [0, 1], ["#c6a66a", "#24221e"]) }} />
+      </motion.div>
+      <motion.div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0" style={{ backgroundColor: "#f1eee7", opacity: themeBlend }} />
+      <div className="relative z-[1]">
       <Header />
       <section className="relative flex h-[100svh] min-h-[700px] max-h-[1100px] flex-col items-center justify-center overflow-hidden">
         <div className="grain" />
@@ -260,6 +301,7 @@ export default function App() {
       <footer className="flex flex-col gap-5 border-t border-white/10 px-6 py-8 text-[10px] tracking-[0.12em] text-white/35 md:flex-row md:items-center md:justify-between md:px-12">
         <a href="#" className="display text-sm font-bold tracking-[0.2em] text-white">NOIR<span className="gold">.</span></a><p>ENGINEERED FOR THE EXPERIENCE.</p><p>© {new Date().getFullYear()} NOIR AUDIO. CONCEPT DESIGN.</p>
       </footer>
-    </main>
+      </div>
+    </motion.main>
   );
 }
