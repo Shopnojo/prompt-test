@@ -107,8 +107,8 @@ function ProductScene({ progress, mode = "scroll" }) {
     if (mode === "hero") {
       if (startTime.current === null) startTime.current = state.clock.elapsedTime;
       // The hero cluster turns on X/Y only. Side products reveal in a stagger.
-      scene.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.22) * 0.045;
-      scene.current.rotation.y += delta * 0.045;
+      scene.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.18) * 0.018;
+      scene.current.rotation.y += delta * 0.018;
       scene.current.rotation.z = 0;
       const scrollReveal = THREE.MathUtils.clamp(progress?.get?.() ?? 0, 0, 1);
       heroModels.current.forEach((model, index) => {
@@ -117,7 +117,7 @@ function ProductScene({ progress, mode = "scroll" }) {
         const start = index === 0 ? 0 : 0.18 + (index - 1) * 0.24;
         const reveal = index === 0 ? 1 : THREE.MathUtils.clamp((scrollReveal - start) / 0.22, 0, 1);
         const eased = 1 - Math.pow(1 - reveal, 3);
-        const base = index === 0 ? 1.02 : 0.82;
+        const base = 0.78;
         model.scale.setScalar(base * eased);
         model.position.y = 0.02 + (1 - eased) * 0.22;
       });
@@ -137,7 +137,7 @@ function ProductScene({ progress, mode = "scroll" }) {
       <group ref={scene}>
         {mode === "hero" ? (
           <>
-            <group ref={(node) => { heroModels.current[0] = node; }} position={[-1.65, 0.02, 0.1]}>
+            <group ref={(node) => { heroModels.current[0] = node; }} position={[-1.25, 0.02, 0.05]}>
               <Float speed={1.05} rotationIntensity={0.025} floatIntensity={0.16}>
                 <Headphones cursorTilt />
               </Float>
@@ -147,7 +147,7 @@ function ProductScene({ progress, mode = "scroll" }) {
                 <Headphones cursorTilt={false} />
               </Float>
             </group>
-            <group ref={(node) => { heroModels.current[2] = node; }} position={[1.65, 0.02, -0.1]}>
+            <group ref={(node) => { heroModels.current[2] = node; }} position={[1.25, 0.02, -0.05]}>
               <Float speed={1.15} rotationIntensity={0.02} floatIntensity={0.14}>
                 <Headphones cursorTilt={false} />
               </Float>
